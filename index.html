@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1451858383737698');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=1451858383737698&ev=PageView&noscript=1"></noscript>
+<!-- End Meta Pixel Code -->
 <title>Felipe Carvalho | Cantor sertanejo para casamentos e eventos</title>
 <meta name="description" content="Show sertanejo ao vivo para casamentos e eventos: sertanejo universitário e grandes modões, muita interação com o público e som profissional incluso. Consulte sua data pelo WhatsApp.">
 <link rel="canonical" href="https://ofelipecantor.com.br/">
@@ -633,6 +649,7 @@
       ['Endereço', g('endereco')], ['Convidados', g('convidados')], ['Formato', g('formacao')], ['Observações', g('msg')]
     ].filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`);
     const msg = ['Olá Felipe! Vim pelo site e gostaria de consultar uma data.', '', ...campos].join('\n');
+    if (window.fbq) fbq('track', 'Lead', { content_name: g('tipo'), content_category: g('formacao') });
     window.open(waLink(msg), '_blank', 'noopener');
   });
 </script>

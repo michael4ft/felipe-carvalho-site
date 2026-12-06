@@ -213,6 +213,7 @@ src="https://www.facebook.com/tr?id=1451858383737698&ev=PageView&noscript=1"></n
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .field{display:flex;flex-direction:column;gap:6px}
   .field.full{grid-column:1/-1}
+  .field[hidden]{display:none}
   .field label{font-size:13px;font-weight:500;color:#d8d2c8}
   .field input,.field select,.field textarea{width:100%;font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:#0d0d0d;border:1px solid #ffffff22;border-radius:12px;padding:13px 14px;transition:border-color .2s,box-shadow .2s;color-scheme:dark}
   .field textarea{resize:vertical;min-height:84px}
@@ -498,6 +499,9 @@ src="https://www.facebook.com/tr?id=1451858383737698&ev=PageView&noscript=1"></n
           <div class="field full"><label for="f-end">Endereço do evento</label><input id="f-end" name="endereco" required minlength="8" autocomplete="street-address" placeholder="Rua, número, bairro e cidade (ou nome do local)"></div>
           <div class="field full"><label for="f-form">Formato</label>
             <select id="f-form" name="formacao" required><option value="" selected disabled>Selecione</option><option>Ainda não sei</option><option>Solo (voz e violão)</option><option>Acústico (voz, violão e sanfona)</option><option>Trio (voz, violão, sanfona e percussão)</option></select></div>
+          <div class="field full"><label for="f-origem">Como você conheceu o Felipe?</label>
+            <select id="f-origem" name="origem" required><option value="" selected disabled>Selecione</option><option>Indicação</option><option>Anúncio</option><option>Outros</option></select></div>
+          <div class="field full" id="campo-origem-outro" hidden><label for="f-origem-outro">Conta pra gente onde</label><input id="f-origem-outro" name="origem_outro" minlength="2" placeholder="Ex.: site, flyer, Instagram, viu num show..."></div>
           <div class="field full"><label for="f-msg">Observações (opcional)</label><textarea id="f-msg" name="msg" placeholder="Ex.: música da entrada da noiva, cerimônia no local, horário de início do show..."></textarea></div>
         </div>
         <button class="btn btn-wa" type="submit"><svg><use href="#i-wa"/></svg>Enviar pelo WhatsApp</button>
@@ -614,8 +618,20 @@ src="https://www.facebook.com/tr?id=1451858383737698&ev=PageView&noscript=1"></n
   const ERROS = {
     nome: 'Informe seu nome.', tipo: 'Escolha o tipo de evento.', data: 'Informe uma data a partir de hoje.',
     hora: 'Informe o horário.', convidados: 'Informe o número de convidados (só números).',
-    endereco: 'Informe o endereço ou nome do local.', formacao: 'Escolha um formato (pode ser "Ainda não sei").'
+    endereco: 'Informe o endereço ou nome do local.', formacao: 'Escolha um formato (pode ser "Ainda não sei").',
+    origem: 'Conta pra gente como conheceu o Felipe.', origem_outro: 'Informe onde você conheceu o Felipe.'
   };
+  // "Outros" em origem exige o texto explicando onde
+  const selOrigem = document.getElementById('f-origem');
+  const campoOutro = document.getElementById('campo-origem-outro');
+  const inpOutro = document.getElementById('f-origem-outro');
+  selOrigem.addEventListener('change', () => {
+    const outros = selOrigem.value === 'Outros';
+    campoOutro.hidden = !outros;
+    inpOutro.required = outros;
+    if (outros) inpOutro.focus();
+    else { inpOutro.value = ''; campoOutro.classList.remove('invalid'); campoOutro.querySelector('.erro')?.remove(); }
+  });
   const marcar = el => {
     const field = el.closest('.field');
     let msg = field.querySelector('.erro');
@@ -646,7 +662,8 @@ src="https://www.facebook.com/tr?id=1451858383737698&ev=PageView&noscript=1"></n
     const g = k => (f.get(k) || '').toString().trim();
     const campos = [
       ['Nome', g('nome')], ['Evento', g('tipo')], ['Data', g('data').split('-').reverse().join('/')], ['Horário', g('hora')],
-      ['Endereço', g('endereco')], ['Convidados', g('convidados')], ['Formato', g('formacao')], ['Observações', g('msg')]
+      ['Endereço', g('endereco')], ['Convidados', g('convidados')], ['Formato', g('formacao')],
+      ['Como conheceu', g('origem') === 'Outros' ? `Outros (${g('origem_outro')})` : g('origem')], ['Observações', g('msg')]
     ].filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`);
     const msg = ['Olá Felipe! Vim pelo site e gostaria de consultar uma data.', '', ...campos].join('\n');
     if (window.fbq) fbq('track', 'Lead', { content_name: g('tipo'), content_category: g('formacao') });
